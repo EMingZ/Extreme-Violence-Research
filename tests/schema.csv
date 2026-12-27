@@ -1,0 +1,25 @@
+column,type,allowed_values_or_unit,missing_values
+case_id,string,Unique translated docket,None
+court,string,Court name,None
+event_date,date,YYYY-MM-DD,Blank if the exact calendar day is uncertain
+event_year,integer,Calendar year,None
+setting_group,category,commercial_or_leisure | institution_or_worksite | multiple_settings | residential_or_lodging | transport_or_outdoor_public,None
+target_scope,category,multiple_direct_targets | persons_in_setting_exposed | single_target,None
+target_selection,multilabel,specific_target | opportunistic | group_based | setting_based,None in this release
+precipitating_factor,multilabel,economic_or_employment | institutional_grievance | interpersonal_dispute | intimate_or_family_conflict | other | social_adversity,not_reported | indeterminate
+fatalities,integer,Persons,Blank if unreported or no count can be established
+injuries,integer,Persons,Blank if unreported or no count can be established
+documented_purpose,multilabel,attention_seeking | emotional_release | instrumental_goal | retaliation | self_directed_outcome | undetermined,Blank when the only identified purposes are inferred
+inferred_purpose,multilabel,emotional_release | instrumental_goal | retaliation,Blank if no inferred labels
+sex,category,female | male,unknown
+prior_conviction,category,no | yes,not_reported | indeterminate
+victim_group,multilabel,children | customers | drivers | employees | older_adults | other | passengers | passersby | public_officials | residents | students,indeterminate
+violence_type,multilabel,fire | physical_assault | vehicle_related,None
+offence,multilabel,arson | endangering_public_security_by_dangerous_means | intentional_homicide | intentional_injury | picking_quarrels_and_provoking_trouble | dangerous_driving | intentional_destruction_of_property | obstructing_official_duties | robbery | theft,None
+sentence_type,category,death_penalty | death_with_reprieve | fixed_term_imprisonment | life_imprisonment,None
+sentence_months,integer,Months,Blank for non-fixed terms
+suspended_sentence,category,no | yes,not_applicable
+combined_sentence,category,no | yes,None
+judgment_date,date,YYYY-MM-DD,None
+psychiatric_assessment,category,no | yes,not_reported
+case_type,category,substance_influenced | mental_disorder | cumulative | acute | other,indeterminate (insufficient evidence)

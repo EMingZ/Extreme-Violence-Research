@@ -1,0 +1,25 @@
+# Publication allowlist. Review any additional file before enabling it.
+*
+!/.gitignore
+!/README.md
+!/PROVENANCE.md
+!/NOTICE.md
+!/LICENSE
+!/requirements.txt
+!/data.py
+!/model.py
+!/research.py
+!/plot2.py
+!/plot3.py
+!/tests/
+!/tests/test_research.py
+!/tests/test_release.py
+!/tests/schema.csv
+!/prompts/
+!/prompts/screening.txt
+!/prompts/extraction_v2.6.txt
+!/examples/
+!/examples/judgment.txt
+!/examples/response.json
+!/examples/reviewed.json
+!/examples/stages.json
