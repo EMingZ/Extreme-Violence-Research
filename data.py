@@ -210,7 +210,7 @@ def summary(rows):
         return sum(v in tags(x, k) for x in rows)
 
     types = ["acute", "mental_disorder", "substance_influenced", "cumulative"]
-    main = [x for x in rows if x["case_type"] in types]
+    main = rows
     a = sum(x["documented_purpose"] not in ("", "undetermined") for x in rows)
     b = sum(x["documented_purpose"] != "undetermined" for x in rows)
     modes = ["specific_target", "opportunistic", "group_based", "setting_based"]
@@ -292,13 +292,13 @@ def summary(rows):
         "two_forms": sum(len(tags(r, "violence_type")) == 2 for r in main),
         "figure3": {
             t: dict(
-                Counter(
+                Counter(vehicle_related=0, physical_assault=0, fire=0), **Counter(
                     v
                     for r in main
                     if r["case_type"] == t
                     for v in r["violence_type"].split("|")
                 )
             )
-            for t in types
+            for t in types + ["other", "indeterminate"]
         },
     }

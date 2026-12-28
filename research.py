@@ -94,7 +94,7 @@ def main():
     print(json.dumps(report, indent=2, sort_keys=True))
     if args.task == "figures":
         check(
-            len(rows) == 93 and report["figure3_n"] == 90, "Plots are specific to v1.0"
+            len(rows) == 93 and report["figure3_n"] == 93, "Plots are specific to v1.0"
         )
         args.output.mkdir()
         for panel in [2, 3]:

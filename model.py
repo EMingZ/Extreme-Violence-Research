@@ -43,19 +43,27 @@ def payload(task, document, model):
 
 
 def stage(s):
-    keys = ("extreme", "excluded", "target")
+    keys = ("extreme", "excluded", "opportunistic", "group_based",
+            "public_risk", "court_link", "target_link", "impaired")
     check(isinstance(s, dict) and set(s) == set(keys) | {"basis"}, "Bad stage schema")
     check(isinstance(s["basis"], str) and s["basis"].strip(), "Missing basis")
     check(
         all(s[k] is None or type(s[k]) is bool for k in keys),
         "Expected boolean or null",
     )
-    for key, expected in zip(keys, (True, False, True)):
+    for key, expected in zip(keys[:2], (True, False)):
         if s[key] is None:
             return "review"
         if s[key] != expected:
             return "exclude"
-    return "include"
+    # A judicial finding suffices. Inference requires both kinds of evidence.
+    evidence = (s["target_link"], s["impaired"])
+    inferred = False if False in evidence else (None if None in evidence else True)
+    routes = (s["opportunistic"], s["group_based"], s["public_risk"],
+              s["court_link"], inferred)
+    if True in routes:
+        return "include"
+    return "review" if None in routes else "exclude"
 
 
 def interpret(task, content):

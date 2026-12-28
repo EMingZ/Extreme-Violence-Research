@@ -28,8 +28,8 @@ class TestResearch(unittest.TestCase):
         for changes, result in [
             ({"excluded": True}, "exclude"),
             ({"extreme": False}, "exclude"),
-            ({"target": None}, "review"),
-            ({"target": False}, "exclude"),
+            ({"opportunistic": None}, "review"),
+            ({"opportunistic": False}, "exclude"),
             ({}, "include"),
         ]:
             self.assertEqual(
@@ -43,6 +43,29 @@ class TestResearch(unittest.TestCase):
         for bad in [[], [{}], [{**s, "extreme": 1}], [{**s, "basis": ""}]]:
             with self.assertRaises(ValueError):
                 interpret("screen", json.dumps(bad))
+
+    def test_screening_and_extraction_rules_agree(self):
+        screening = payload("screen", "example", "offline")["messages"][1]["content"]
+        extraction = payload("extract", "example", "offline")["messages"][1]["content"]
+        rules = screening.split("逐一核实：", 1)[1].split("只返回JSON数组", 1)[0].strip()
+        self.assertIn("court_link", rules)
+        self.assertIn(rules, extraction)
+
+    def test_distorted_target_selection(self):
+        base = {**parse(fixture("stages.json"))[0], "opportunistic": False}
+        for changes, expected in [
+            ({"court_link": True, "impaired": None}, "include"),
+            ({"target_link": True, "impaired": True}, "include"),
+            ({"impaired": True}, "exclude"),
+            ({"target_link": True}, "exclude"),
+            ({"target_link": True, "impaired": None}, "review"),
+            ({"court_link": True, "excluded": True}, "exclude"),
+            ({"court_link": True, "extreme": False}, "exclude"),
+            ({"court_link": None, "group_based": True}, "include"),
+            ({"public_risk": True}, "include"),
+        ]:
+            response = json.dumps([{**base, **changes}])
+            self.assertEqual(interpret("screen", response)["suggestion"], expected)
 
     def test_extract(self):
         f = fixture("response.json")

@@ -71,9 +71,9 @@ class Release(unittest.TestCase):
                 [row[k] for k in ("vehicle_related", "physical_assault", "fire")]
                 for row in s["figure3"].values()
             ],
-            [[39, 17, 7], [7, 9, 7], [11, 7, 1], [4, 6, 3]],
+            [[39, 17, 7], [7, 9, 7], [11, 7, 1], [4, 6, 3], [0, 0, 1], [1, 1, 1]],
         )
-        self.assertEqual((s["figure3_n"], s["two_forms"]), (90, 28))
+        self.assertEqual((s["figure3_n"], s["two_forms"]), (93, 29))
 
     def test_validation(self):
         s = self.s

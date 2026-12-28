@@ -6,7 +6,7 @@ Research companion to *A dataset of individual acts of extreme violence in China
 
 ## Quick check without data or API access
 
-From the repository root, run `python -m unittest discover -s tests -v`. Ten offline tests run with synthetic inputs. Four additional tests require the study data. Neither test mode calls an external model.
+From the repository root, run `python -m unittest discover -s tests -v`. Offline tests run with synthetic inputs. Four additional tests require the study data. Neither test mode calls an external model.
 
 ## Reproduce the data checks
 
@@ -22,7 +22,9 @@ python research.py figures "$D/dataset.csv" "$D/data_dictionary.csv" ../figure-o
 
 The scripts read the input files without altering them. Use a new output path on each run. The figures command writes two figures as PNG, PDF and SVG. Install Times New Roman locally to match the manuscript typography. DejaVu Serif is the fallback. Font rendering may differ between machines. Figures and regression tests target version 1.0 only. Tests compare counts against fixed numerical expectations. Without EV_DATA, four dataset tests are skipped.
 
-The JSON report gives case counts, label counts and cross-tabulations. Fig. 2c uses a pair of counts for each purpose, documented alone and the union with inferred labels. Fig. 2d uses the column total for each displayed offence. The four offence groups overlap. Fig. 3 excludes other and indeterminate. Percentages use each case-type denominator, or 90 for the pooled reference. Forms can overlap. Review the data dictionary and dataset README before interpretation.
+The JSON report gives case counts, label counts and cross-tabulations. Fig. 2c uses a pair of counts for each purpose, documented alone and the union with inferred labels. Fig. 2d uses the column total for each displayed offence. Of 11 cases with multiple recorded offences, two appear in more than one of the four displayed groups. Fig. 3 includes all 93 cases. Percentages use the size of each of the four main groups or all 93 cases for the pooled reference. Other and indeterminate show counts only. Forms can overlap. Review the data dictionary and dataset README before interpretation.
+
+The public files support the main counts and cross-tabulations. Checks that require evidence about individual stages, the earliest qualifying incident or the basis for inferring substance influence rely on internal records. The published case types do not identify these subsets.
 
 ## Offline demonstration
 
@@ -43,7 +45,7 @@ The fourth command uses an independently reviewed example. A model response cann
 ## Using new material
 
 1. Supply UTF-8 text for one judgment or a directory of .txt files. For batch replay provide a directory of same-stem .json responses as --response. Use separate directories for screening and extraction. A batch stops at the first error. Earlier results remain in the output directory.
-2. Screen suggestions follow stage order in Fig. 1. Null means unresolved. A qualifying stage flags the case for inclusion. Every decision requires human review, including exclusions. Reconcile duplicate judgments and retain the most detailed source before extracting. Do not infer inclusion from an offence alone.
+2. Screen suggestions follow stage order in Fig. 1. After the first two steps, any one of four alternatives suffices. The first three are on-the-spot selection, selection by a shared characteristic and knowing exposure of the public to serious physical danger. The fourth concerns distorted beliefs or perceptions linked to a mental disorder or substance use that affected target selection. It requires court_link or both target_link and impaired. Null means unresolved. Use the stage fields in examples/stages.json in place of the former aggregate target flag. These fields are internal to screening. A qualifying stage flags the case for inclusion. Every decision requires human review, including exclusions. Reconcile duplicate judgments and retain the most detailed source before extracting. Do not infer inclusion from an offence alone.
 3. Extraction checks the reconstructed 21-key template. A review draft pairs the model candidates with an empty human coding form. The form requires the reconciled docket and approved translations for case_id and court. Use the data release crosswalk for existing cases. For new dockets, verify the identifiers manually.
 4. Prepare a JSON list of the completed reviewed objects only. Use decision values include or exclude. For exclusions only docket and decision are needed. Each accepted case must contain all 24 fields, except that event_year can be derived from an exact date. Supply ISO or Chinese calendar dates, lists of codes for multilabel variables, empty lists for blank multilabel cells, null for permissible missing scalar values, and integers for known counts including zero. The encoder normalises dates, rejects duplicate dockets, preserves first occurrence of each label and writes UTF-8 CSV with BOM in dictionary order.
 5. Apply the data dictionary and study rules by hand. For optional priority checking, supply case_evidence with five Boolean keys in the reviewed object, substance_influenced, mental_disorder, cumulative, acute and other. Each indicates whether that criterion is supported for the earliest qualifying incident. The first supported criterion determines case_type. With no supported criterion, the code is indeterminate. Neither a positive substance test nor psychiatric assessment alone establishes a category. If supplied without case_evidence, case_type is the reviewer’s final determination.

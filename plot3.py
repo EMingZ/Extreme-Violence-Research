@@ -14,7 +14,7 @@ out = Path(sys.argv[2])
 with open(sys.argv[1], encoding="utf-8-sig") as source:
     D = list(csv.DictReader(source))
 assert len(D) == len({x["case_id"] for x in D}) == 93
-types = ["acute", "mental_disorder", "substance_influenced", "cumulative"]
+types = ["acute", "mental_disorder", "substance_influenced", "cumulative", "other", "indeterminate"]
 forms = ["vehicle_related", "physical_assault", "fire"]
 assert all(set(x["violence_type"].split("|")) <= set(forms) for x in D)
 r = [
@@ -23,7 +23,7 @@ r = [
 ]
 n = list(map(len, r))
 m = np.array([[sum(f in z for z in row) for f in forms] for row in r])
-assert sum(n) == 90 and m.sum() == 118
+assert sum(n) == 93 and m.sum() == 122
 p = m / np.array(n)[:, None] * 100
 ink = "#1c1d20"
 mpl.rcParams.update(
@@ -80,29 +80,35 @@ line(4, 31, 437, 31, grey, 0.75)
 for i, t in enumerate(
     ["Acute", "Mental disorder", "Substance-influenced", "Cumulative"]
 ):
-    y = 46 + 30 * i
-    label(4, y - 6, t, 9.5, ha="left")
-    label(4, y + 6, f"n = {n[i]}", 8.5, grey, "left")
-    line(4, y + 15, 437, y + 15, grey if i == 3 else "#d7d9dc")
+    y = 41 + 22 * i
+    label(4, y - 5, t, 9.5, ha="left")
+    label(4, y + 5, f"n = {n[i]}", 8.5, grey, "left")
+    line(4, y + 11, 437, y + 11, grey if i == 3 else "#d7d9dc")
 for j, t in enumerate(["Vehicle-related", "Physical assault", "Fire-setting"]):
     x = 157 + j * 112
     label(x, 10, t, 10, bold=True)
-    label(x, 23, f"{m[:, j].sum()} / 90  ({base[j]:.1f}%)", 8.5, grey)
+    label(x, 23, f"{m[:, j].sum()} / 93  ({base[j]:.1f}%)", 8.5, grey)
     for i in range(4):
-        y = 46 + 30 * i
+        y = 41 + 22 * i
         b = x - 44 + 0.88 * base[j]
         a = x - 44 + 0.88 * p[i, j]
         c = navy if a > b else slate
-        label(x, y - 6, f"{m[i, j]} ({p[i, j]:.1f}%)", 9.5)
-        y += 6
+        label(x, y - 5, f"{m[i, j]} ({p[i, j]:.1f}%)", 9.5)
+        y += 5
         line(x - 44, y, x + 44, y, "#d0d4d9", 1.1)
         for u in [-44, 0, 44]:
             line(x + u, y - 1.8, x + u, y + 1.8, "#949494", 0.6)
         line(b, y, a, y, c, 2.4)
         dot(a, y, c)
         ref(b, y)
+for i, title in enumerate(["Other", "Indeterminate"], 4):
+    y = 128 + 15 * (i - 4)
+    label(4, y, f"{title} (n = {n[i]})", 9, ha="left")
+    for j in range(3):
+        label(157 + j * 112, y, str(m[i, j]), 9.5)
+line(4, 151, 437, 151, grey, 0.75)
 ref(7, 161)
-label(15, 161, "All four groups (n = 90)", 8.5, ha="left")
+label(15, 161, "All cases (n = 93)", 8.5, ha="left")
 dot(124, 161, navy)
 label(132, 161, "Above pooled share", 8.5, ha="left")
 dot(222, 161, slate)

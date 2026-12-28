@@ -1,1 +1,13 @@
-[{"extreme":true,"excluded":false,"target":true,"basis":"虚构材料记载为泄愤持刀攻击随机路人。"}]
+[
+  {
+    "extreme": true,
+    "excluded": false,
+    "opportunistic": true,
+    "group_based": false,
+    "public_risk": false,
+    "court_link": false,
+    "target_link": false,
+    "impaired": false,
+    "basis": "虚构材料记载为泄愤持刀攻击随机路人。"
+  }
+]
