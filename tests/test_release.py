@@ -40,6 +40,17 @@ class Release(unittest.TestCase):
             [[46, 14, 0], [5, 16, 0], [11, 0, 3], [1, 0, 0]],
         )
         self.assertEqual(q["overlapping_offences"], 2)
+        self.assertEqual(self.s["multiple_offences_all_codes"], 12)
+
+    def test_purpose_sources(self):
+        self.assertEqual(
+            self.s["purpose_sources"],
+            {"documented_only": 49, "inferred_only": 15, "both": 1, "neither": 29},
+        )
+        self.assertEqual(
+            self.s["inferred_labels"],
+            {"retaliation": 10, "emotional_release": 5, "instrumental_goal": 1},
+        )
 
     def test_violence(self):
         s = self.s

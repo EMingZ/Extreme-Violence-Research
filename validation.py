@@ -150,8 +150,11 @@ def summary(rows):
         return sum(v in tags(x, k) for x in rows)
 
     types = ["acute", "mental_disorder", "substance_influenced", "cumulative"]
-    a = sum(x["documented_purpose"] not in ("", "undetermined") for x in rows)
-    b = sum(x["documented_purpose"] != "undetermined" for x in rows)
+    documented = [tags(r, "documented_purpose") - {"undetermined"} for r in rows]
+    inferred = [tags(r, "inferred_purpose") for r in rows]
+    both = sum(bool(d and i) for d, i in zip(documented, inferred))
+    a = sum(bool(d) for d in documented)
+    b = sum(bool(d or i) for d, i in zip(documented, inferred))
     modes = ["specific_target", "opportunistic", "group_based", "setting_based"]
     purposes = [
         "emotional_release",
@@ -204,6 +207,14 @@ def summary(rows):
         ),
     }
     return {
+        "multiple_offences_all_codes": sum(len(tags(r, "offence")) > 1 for r in rows),
+        "purpose_sources": {
+            "documented_only": a - both,
+            "inferred_only": b - a,
+            "both": both,
+            "neither": len(rows) - b,
+        },
+        "inferred_labels": dict(Counter(k for labels in inferred for k in sorted(labels))),
         "figure2": fig2,
         "records": len(rows),
         "fields": len(FIELDS),

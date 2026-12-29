@@ -1,6 +1,6 @@
 # Extreme Violence Research
 
-Research code for *A dataset of individual acts of extreme violence in China based on criminal judgments*. Version 2.1.0 accompanies the 94-case, 24-field dataset. It runs offline with no Judge installation, API credentials or original judgments.
+Research code for *A dataset of individual acts of extreme violence in China based on criminal judgments*. Version 2.1.1 accompanies the 94-case, 24-field dataset. It runs offline with no Judge installation, API credentials or original judgments.
 
 ## Reproduce the tables of counts and Figures 2 and 3
 
@@ -17,8 +17,12 @@ EV_DATA=data python -m unittest discover -s tests -v
 On PowerShell, set `$env:EV_DATA = "data"` before running `python -m unittest discover -s tests -v`. Without EV_DATA the tests that need the dataset are skipped. The rules and validation use only the standard library. Plots use Times New Roman when available and DejaVu Serif otherwise. Output formats are PDF, SVG and PNG.
 
 - `validation.py` checks the dictionary, dates, identifiers, label combinations, sentencing and purpose fields. The JSON report includes counts for the manuscript and both figures.
-- `figure2.py` displays year, selection modes by case type, documented and inferred purposes, and scope by offence. A case may contribute to multiple labels or offences.
+- `figure2.py` displays year, selection modes by case type, documented and inferred purposes, and scope by offence. A case may contribute to multiple labels or offences. Panel d shows the four search offences present in the convictions. The count of cases with multiple offences in the CSV includes all offence codes, whereas the panel overlap counts only cases with at least two of the four displayed offences.
 - `figure3.py` displays violence types by case type. Percentages use the number of cases in each group. Diamonds show the pooled proportions across 94 cases. The two single-case categories show counts only.
+
+## Purpose fields
+
+The summary counts each case once per purpose. During coding, documented evidence takes priority when the same purpose is supported at different stages. The release validator rejects a purpose duplicated across fields. The inferred labels listed in the dictionary describe this dataset. The counts distinguish cases with only documented purposes, only inferred purposes, both sources for different purposes, and no identifiable purpose.
 
 ## Applying Figure 1 to reviewed facts
 
