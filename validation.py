@@ -249,7 +249,7 @@ def summary(rows):
 def load_release(folder):
     rows = read(folder / "dataset.csv")
     validate(rows, schema(folder / "data_dictionary.csv"))
-    check(len(rows) == 95, "Expected the 95-case release")
+    check(len(rows) == 94, "Expected the 94-case release")
     check(all(2009 <= int(r["event_year"]) <= 2023 for r in rows), "Year outside study")
     return rows
 

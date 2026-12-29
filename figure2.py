@@ -81,10 +81,10 @@ matrix = [
     [sum(r["target_scope"] == t and o in tags(r, "offence") for r in rows) for o in off]
     for t in TARGETS
 ]
-assert len(rows) == len({r["case_id"] for r in rows}) == 95
+assert len(rows) == len({r["case_id"] for r in rows}) == 94
 years = range(2009, 2024)
 y = Counter(int(r["event_year"]) for r in rows)
-assert sum(y[k] for k in years) == 95
+assert sum(y[k] for k in years) == 94
 title(3, 10, "a", "Cases by year of occurrence")
 a = axes(31, 23, 404, 66)
 a.set(

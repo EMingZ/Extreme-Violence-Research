@@ -8,7 +8,7 @@ from pathlib import Path
 from validation import load_release, summary
 
 
-@unittest.skipUnless(os.getenv("EV_DATA"), "Set EV_DATA to the 95-case data directory")
+@unittest.skipUnless(os.getenv("EV_DATA"), "Set EV_DATA to the 94-case data directory")
 class Release(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -19,13 +19,13 @@ class Release(unittest.TestCase):
         q = self.s["figure2"]
         self.assertEqual(
             list(q["years"].values()),
-            [1, 0, 1, 4, 7, 10, 13, 18, 17, 8, 11, 3, 1, 0, 1],
+            [1, 0, 1, 4, 7, 10, 13, 18, 17, 7, 11, 3, 1, 0, 1],
         )
         self.assertEqual(
             [list(v.values()) for v in q["selection"].values()],
             [
                 [21, 29, 0, 18],
-                [8, 15, 2, 14],
+                [7, 15, 2, 14],
                 [5, 13, 0, 9],
                 [1, 5, 3, 4],
                 [0, 0, 0, 1],
@@ -37,7 +37,7 @@ class Release(unittest.TestCase):
         )
         self.assertEqual(
             [list(v.values()) for v in q["scope"].values()],
-            [[46, 14, 0], [5, 16, 0], [12, 0, 3], [1, 0, 0]],
+            [[46, 14, 0], [5, 16, 0], [11, 0, 3], [1, 0, 0]],
         )
         self.assertEqual(q["overlapping_offences"], 2)
 
@@ -47,7 +47,7 @@ class Release(unittest.TestCase):
             s["types"],
             {
                 "acute": 44,
-                "mental_disorder": 24,
+                "mental_disorder": 23,
                 "substance_influenced": 14,
                 "cumulative": 11,
                 "other": 1,
@@ -59,9 +59,9 @@ class Release(unittest.TestCase):
                 [row[k] for k in ("vehicle_related", "physical_assault", "fire")]
                 for row in s["figure3"].values()
             ],
-            [[36, 17, 7], [8, 14, 8], [12, 8, 1], [4, 6, 3], [0, 0, 1], [0, 0, 1]],
+            [[36, 17, 7], [8, 13, 8], [12, 8, 1], [4, 6, 3], [0, 0, 1], [0, 0, 1]],
         )
-        self.assertEqual((s["figure3_n"], s["two_forms"]), (95, 31))
+        self.assertEqual((s["figure3_n"], s["two_forms"]), (94, 31))
 
     def test_validation(self):
         s = self.s
@@ -77,27 +77,27 @@ class Release(unittest.TestCase):
                     "setting_and_multiple",
                 )
             ],
-            [95, 24, 66, 31, 47, 17],
+            [94, 24, 65, 31, 47, 17],
         )
         self.assertEqual(
-            s["purposes"], {"explicit": 50, "including_inferred": 65, "unknown": 30}
+            s["purposes"], {"explicit": 50, "including_inferred": 65, "unknown": 29}
         )
-        self.assertEqual(s["available"], {"fatalities": 25, "injuries": 76})
-        self.assertEqual(s["assessments"]["yes"], 40)
+        self.assertEqual(s["available"], {"fatalities": 24, "injuries": 75})
+        self.assertEqual(s["assessments"]["yes"], 39)
         self.assertEqual(s["sentences"]["fixed_term_imprisonment"], 77)
         self.assertEqual(
             s["scope"],
             {
-                "multiple_direct_targets": 62,
+                "multiple_direct_targets": 61,
                 "persons_in_setting_exposed": 30,
                 "single_target": 3,
             },
         )
-        self.assertEqual(s["violence"], {"vehicle_related": 60, "physical_assault": 45, "fire": 21})
+        self.assertEqual(s["violence"], {"vehicle_related": 60, "physical_assault": 44, "fire": 21})
 
     def test_zero_and_missing_casualties(self):
         rows = load_release(Path(os.environ["EV_DATA"]))
-        for field, zeros, missing in (("fatalities", 5, 70), ("injuries", 4, 19)):
+        for field, zeros, missing in (("fatalities", 5, 70), ("injuries", 3, 19)):
             with self.subTest(field=field):
                 self.assertEqual(sum(r[field] == "0" for r in rows), zeros)
                 self.assertEqual(sum(r[field] == "" for r in rows), missing)

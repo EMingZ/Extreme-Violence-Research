@@ -24,7 +24,7 @@ r = [
 ]
 n = list(map(len, r))
 m = np.array([[sum(f in z for z in row) for f in forms] for row in r])
-assert sum(n) == 95 and m.sum() == sum(len(x["violence_type"].split("|")) for x in D)
+assert sum(n) == 94 and m.sum() == sum(len(x["violence_type"].split("|")) for x in D)
 p = m / np.array(n)[:, None] * 100
 ink = "#1c1d20"
 mpl.rcParams.update(

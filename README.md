@@ -1,6 +1,6 @@
 # Extreme Violence Research
 
-Research code for *A dataset of individual acts of extreme violence in China based on criminal judgments*. Version 2.0.1 accompanies the 95-case, 24-field dataset. It runs offline with no Judge installation, API credentials or original judgments.
+Research code for *A dataset of individual acts of extreme violence in China based on criminal judgments*. Version 2.1.0 accompanies the 94-case, 24-field dataset. It runs offline with no Judge installation, API credentials or original judgments.
 
 ## Reproduce the tables of counts and Figures 2 and 3
 
@@ -18,7 +18,7 @@ On PowerShell, set `$env:EV_DATA = "data"` before running `python -m unittest di
 
 - `validation.py` checks the dictionary, dates, identifiers, label combinations, sentencing and purpose fields. The JSON report includes counts for the manuscript and both figures.
 - `figure2.py` displays year, selection modes by case type, documented and inferred purposes, and scope by offence. A case may contribute to multiple labels or offences.
-- `figure3.py` displays violence types by case type. Percentages use the number of cases in each group. Diamonds show the pooled proportions across 95 cases. The two single-case categories show counts only.
+- `figure3.py` displays violence types by case type. Percentages use the number of cases in each group. Diamonds show the pooled proportions across 94 cases. The two single-case categories show counts only.
 
 ## Applying Figure 1 to reviewed facts
 
@@ -43,12 +43,12 @@ stages = [
 assert eligible(stages)
 ```
 
-After selection, code the complete qualifying incident. Combine qualifying incidents by docket. Count each person once across all qualifying incidents for casualties, excluding the perpetrator and unrelated incidents that do not qualify. A person selected because of a family connection can be a specific target without being a party to the original dispute. For the earliest qualifying incident, `classify` takes a dictionary of five reviewed Boolean findings in the following priority order — `substance_influenced`, `mental_disorder`, `cumulative`, `acute`, `other`. If none applies, it returns `indeterminate`. Case type does not determine eligibility.
+After selection, code the complete qualifying incident. Combine qualifying incidents by docket. Count each person once across all qualifying incidents for casualties, excluding the perpetrator and unrelated incidents that do not qualify. For the earliest qualifying incident, `classify` takes a dictionary of five reviewed Boolean findings in the following priority order — `substance_influenced`, `mental_disorder`, `cumulative`, `acute`, `other`. If none applies, it returns `indeterminate`. Case type does not determine eligibility.
 
 ## Scope and provenance
 
 The screening and classification functions take reviewed findings as inputs. The validation and plotting scripts use the case records and data dictionary. The dataset README describes the reconstructed extraction prompt. [Judge installers](https://github.com/EMingZ/Judge-Release/releases) are distributed separately.
 
-The plotting scripts are adapted from the scripts used for the manuscript. The tests check the decision logic and compare computed aggregates with the 95-case results. They do not estimate screening accuracy.
+The plotting scripts are adapted from the scripts used for the manuscript. The tests check the decision logic and compare computed aggregates with the 94-case results. They do not estimate screening accuracy.
 
 [PolyForm Noncommercial 1.0.0](LICENSE) applies to this research code. See [NOTICE.md](NOTICE.md) for scope and third-party rights.
