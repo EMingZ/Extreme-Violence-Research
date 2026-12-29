@@ -2,9 +2,7 @@
 
 ## Scope
 
-The original research software distributed in this repository is offered under the [PolyForm Noncommercial License 1.0.0](LICENSE). Its SPDX identifier is `PolyForm-Noncommercial-1.0.0`. The software includes the Python scripts, tests, reconstructed screening template and synthetic examples. The accompanying instructions and provenance notes form part of the package. Copyright remains with the respective rights holders.
-
-The extraction template in `prompts/extraction_v2.6.txt` and the schema fields in `tests/schema.csv` are reproduced from the study documentation. Any rights granted separately for the source materials remain unchanged. This notice does not relicense the dataset or its documentation.
+The original research software distributed in this repository is offered under the [PolyForm Noncommercial License 1.0.0](LICENSE). Its SPDX identifier is `PolyForm-Noncommercial-1.0.0`. The software includes the Python scripts and tests. The accompanying instructions and provenance notes form part of the package. Copyright remains with the respective rights holders.
 
 ## Judge and third-party materials
 

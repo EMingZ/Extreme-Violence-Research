@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Adapted from the study plotting script. Run via research.py figures."""
+"""Reproduce Figure 3. See README.md for usage."""
 
-import csv
+from validation import load_release
 import sys
 from pathlib import Path
 
@@ -10,10 +10,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 plt.switch_backend("Agg")
+if len(sys.argv) != 3:
+    raise SystemExit("Usage: python figure3.py DATA_DIR OUTPUT_DIR")
 out = Path(sys.argv[2])
-with open(sys.argv[1], encoding="utf-8-sig") as source:
-    D = list(csv.DictReader(source))
-assert len(D) == len({x["case_id"] for x in D}) == 93
+out.mkdir(parents=True, exist_ok=True)
+D = load_release(Path(sys.argv[1]))
 types = ["acute", "mental_disorder", "substance_influenced", "cumulative", "other", "indeterminate"]
 forms = ["vehicle_related", "physical_assault", "fire"]
 assert all(set(x["violence_type"].split("|")) <= set(forms) for x in D)
@@ -23,7 +24,7 @@ r = [
 ]
 n = list(map(len, r))
 m = np.array([[sum(f in z for z in row) for f in forms] for row in r])
-assert sum(n) == 93 and m.sum() == 122
+assert sum(n) == 95 and m.sum() == sum(len(x["violence_type"].split("|")) for x in D)
 p = m / np.array(n)[:, None] * 100
 ink = "#1c1d20"
 mpl.rcParams.update(
@@ -87,7 +88,7 @@ for i, t in enumerate(
 for j, t in enumerate(["Vehicle-related", "Physical assault", "Fire-setting"]):
     x = 157 + j * 112
     label(x, 10, t, 10, bold=True)
-    label(x, 23, f"{m[:, j].sum()} / 93  ({base[j]:.1f}%)", 8.5, grey)
+    label(x, 23, f"{m[:, j].sum()} / {len(D)}  ({base[j]:.1f}%)", 8.5, grey)
     for i in range(4):
         y = 41 + 22 * i
         b = x - 44 + 0.88 * base[j]
@@ -108,7 +109,7 @@ for i, title in enumerate(["Other", "Indeterminate"], 4):
         label(157 + j * 112, y, str(m[i, j]), 9.5)
 line(4, 151, 437, 151, grey, 0.75)
 ref(7, 161)
-label(15, 161, "All cases (n = 93)", 8.5, ha="left")
+label(15, 161, f"All cases (n = {len(D)})", 8.5, ha="left")
 dot(124, 161, navy)
 label(132, 161, "Above pooled share", 8.5, ha="left")
 dot(222, 161, slate)

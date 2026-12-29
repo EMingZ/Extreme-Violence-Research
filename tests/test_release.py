@@ -5,51 +5,39 @@ import os
 import unittest
 from pathlib import Path
 
-from data import encode, read, schema, summary, validate
+from validation import load_release, summary
 
 
-@unittest.skipUnless(os.getenv("EV_DATA"), "Set EV_DATA to a v1.0 data directory")
+@unittest.skipUnless(os.getenv("EV_DATA"), "Set EV_DATA to the 95-case data directory")
 class Release(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         p = Path(os.environ["EV_DATA"])
-        cls.rows = read(p / "dataset.csv")
-        cls.d = schema(p / "data_dictionary.csv")
-        validate(cls.rows, cls.d)
-        cls.s = summary(cls.rows)
-
-    def test_roundtrip(self):
-        # Serialization check, not a reconstruction of original human decisions.
-        reviewed = [dict(r, docket=r["case_id"], decision="include") for r in self.rows]
-        for r in reviewed:
-            for k, v in self.d.items():
-                if v["type"] == "multilabel":
-                    r[k] = r[k].split("|") if r[k] else []
-        self.assertEqual(encode(reviewed, self.d), self.rows)
+        cls.s = summary(load_release(p))
 
     def test_overview(self):
         q = self.s["figure2"]
         self.assertEqual(
             list(q["years"].values()),
-            [1, 0, 1, 2, 8, 11, 15, 18, 17, 6, 10, 2, 1, 0, 1],
+            [1, 0, 1, 4, 7, 10, 13, 18, 17, 8, 11, 3, 1, 0, 1],
         )
         self.assertEqual(
             [list(v.values()) for v in q["selection"].values()],
             [
-                [21, 31, 1, 18],
-                [5, 10, 2, 12],
-                [5, 12, 0, 8],
+                [21, 29, 0, 18],
+                [8, 15, 2, 14],
+                [5, 13, 0, 9],
                 [1, 5, 3, 4],
                 [0, 0, 0, 1],
-                [0, 0, 1, 1],
+                [0, 0, 0, 1],
             ],
         )
         self.assertEqual(
-            list(q["purposes"].values()), [[36, 40], [23, 33], [2, 2], [1, 2], [2, 2]]
+            list(q["purposes"].values()), [[36, 41], [22, 32], [2, 2], [3, 4], [2, 2]]
         )
         self.assertEqual(
             [list(v.values()) for v in q["scope"].values()],
-            [[46, 14, 0], [4, 16, 0], [11, 0, 2], [2, 0, 0]],
+            [[46, 14, 0], [5, 16, 0], [12, 0, 3], [1, 0, 0]],
         )
         self.assertEqual(q["overlapping_offences"], 2)
 
@@ -58,12 +46,12 @@ class Release(unittest.TestCase):
         self.assertEqual(
             s["types"],
             {
-                "acute": 47,
-                "mental_disorder": 19,
-                "substance_influenced": 13,
+                "acute": 44,
+                "mental_disorder": 24,
+                "substance_influenced": 14,
                 "cumulative": 11,
                 "other": 1,
-                "indeterminate": 2,
+                "indeterminate": 1,
             },
         )
         self.assertEqual(
@@ -71,9 +59,9 @@ class Release(unittest.TestCase):
                 [row[k] for k in ("vehicle_related", "physical_assault", "fire")]
                 for row in s["figure3"].values()
             ],
-            [[39, 17, 7], [7, 9, 7], [11, 7, 1], [4, 6, 3], [0, 0, 1], [1, 1, 1]],
+            [[36, 17, 7], [8, 14, 8], [12, 8, 1], [4, 6, 3], [0, 0, 1], [0, 0, 1]],
         )
-        self.assertEqual((s["figure3_n"], s["two_forms"]), (93, 29))
+        self.assertEqual((s["figure3_n"], s["two_forms"]), (95, 31))
 
     def test_validation(self):
         s = self.s
@@ -89,34 +77,20 @@ class Release(unittest.TestCase):
                     "setting_and_multiple",
                 )
             ],
-            [93, 24, 67, 27, 44, 14],
+            [95, 24, 66, 31, 47, 17],
         )
         self.assertEqual(
-            s["purposes"], {"explicit": 49, "including_inferred": 64, "unknown": 29}
+            s["purposes"], {"explicit": 50, "including_inferred": 65, "unknown": 30}
         )
-        self.assertEqual(s["available"], {"fatalities": 23, "injuries": 74})
-        self.assertEqual(s["assessments"]["yes"], 35)
+        self.assertEqual(s["available"], {"fatalities": 25, "injuries": 76})
+        self.assertEqual(s["assessments"]["yes"], 40)
         self.assertEqual(s["sentences"]["fixed_term_imprisonment"], 77)
         self.assertEqual(
             s["scope"],
             {
-                "multiple_direct_targets": 61,
+                "multiple_direct_targets": 62,
                 "persons_in_setting_exposed": 30,
-                "single_target": 2,
+                "single_target": 3,
             },
         )
-        self.assertEqual(
-            schema(Path(__file__).parent / "schema.csv"),
-            {
-                k: {
-                    n: v[n]
-                    for n in (
-                        "column",
-                        "type",
-                        "allowed_values_or_unit",
-                        "missing_values",
-                    )
-                }
-                for k, v in self.d.items()
-            },
-        )
+        self.assertEqual(s["violence"], {"vehicle_related": 60, "physical_assault": 45, "fire": 21})

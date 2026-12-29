@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Study schema, manual review handoff and validation."""
+"""Validate the study CSV files and tabulate the results used in Figures 2 and 3."""
 
 import csv
 import re
 from collections import Counter
 from datetime import date
 
-from model import check
+import argparse
+import json
+from pathlib import Path
+
+from coding import check
 
 FIELDS = [
     "case_id",
@@ -138,70 +142,6 @@ def validate(rows, d):
         )
 
 
-def classify(evidence):
-    """Apply priority to reviewed findings, never infer findings from diagnoses."""
-    order = ["substance_influenced", "mental_disorder", "cumulative", "acute", "other"]
-    check(
-        set(evidence) == set(order) and all(type(v) is bool for v in evidence.values()),
-        "Review each case-type criterion",
-    )
-    return next((k for k in order if evidence[k]), "indeterminate")
-
-
-def draft(candidates, d):
-    """Leave discretionary decisions empty until human review."""
-    record = {k: [] if d[k]["type"] == "multilabel" else None for k in FIELDS}
-    record.update(docket=candidates["一审案号"], decision="review")
-    return {"candidates": candidates, "reviewed": record}
-
-
-def encode(records, d):
-    # Docket reconciliation is a human decision. Reject unresolved duplicates.
-    seen = set()
-    rows = []
-    for record in records:
-        q = record.copy()
-        docket = re.sub(r"\s+", "", q.pop("docket")).translate(
-            str.maketrans("（）", "()")
-        )
-        check(
-            docket and docket not in ("未提及", "无法判断") and docket not in seen,
-            "Reconcile duplicate dockets first",
-        )
-        seen.add(docket)
-        decision = q.pop("decision")
-        if decision == "exclude":
-            continue
-        check(decision == "include", "Human decision missing")
-        if "case_evidence" in q:
-            code = classify(q.pop("case_evidence"))
-            check(
-                q.get("case_type") in (None, code), "Classification priority conflict"
-            )
-            q["case_type"] = code
-        if q.get("event_date"):
-            q.setdefault("event_year", q["event_date"][:4])
-        check(set(q) == set(FIELDS), "Reviewed field mismatch")
-        row = {}
-        for k in FIELDS:
-            v = q[k]
-            if k in ("event_date", "judgment_date") and v:
-                match = re.fullmatch(r"(\d{4})年(\d{1,2})月(\d{1,2})日", v)
-                if match:
-                    v = date(*map(int, match.groups())).isoformat()
-            if d[k]["type"] == "multilabel":
-                check(
-                    isinstance(v, list)
-                    and all(isinstance(t, str) and t and "|" not in t for t in v),
-                    k,
-                )
-                v = "|".join(dict.fromkeys(v))
-            row[k] = "" if v is None else str(v)
-        rows.append(row)
-    validate(rows, d)
-    return rows
-
-
 def summary(rows):
     def count(k):
         return dict(Counter(x[k] for x in rows))
@@ -210,7 +150,6 @@ def summary(rows):
         return sum(v in tags(x, k) for x in rows)
 
     types = ["acute", "mental_disorder", "substance_influenced", "cumulative"]
-    main = rows
     a = sum(x["documented_purpose"] not in ("", "undetermined") for x in rows)
     b = sum(x["documented_purpose"] != "undetermined" for x in rows)
     modes = ["specific_target", "opportunistic", "group_based", "setting_based"]
@@ -288,13 +227,17 @@ def summary(rows):
         "available": {
             k: sum(bool(r[k]) for r in rows) for k in ("fatalities", "injuries")
         },
-        "figure3_n": len(main),
-        "two_forms": sum(len(tags(r, "violence_type")) == 2 for r in main),
+        "violence": {
+            k: label("violence_type", k)
+            for k in ("vehicle_related", "physical_assault", "fire")
+        },
+        "figure3_n": len(rows),
+        "two_forms": sum(len(tags(r, "violence_type")) == 2 for r in rows),
         "figure3": {
             t: dict(
                 Counter(vehicle_related=0, physical_assault=0, fire=0), **Counter(
                     v
-                    for r in main
+                    for r in rows
                     if r["case_type"] == t
                     for v in r["violence_type"].split("|")
                 )
@@ -302,3 +245,16 @@ def summary(rows):
             for t in types + ["other", "indeterminate"]
         },
     }
+
+def load_release(folder):
+    rows = read(folder / "dataset.csv")
+    validate(rows, schema(folder / "data_dictionary.csv"))
+    check(len(rows) == 95, "Expected the 95-case release")
+    check(all(2009 <= int(r["event_year"]) <= 2023 for r in rows), "Year outside study")
+    return rows
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path, help="Directory containing both CSV files")
+    print(json.dumps(summary(load_release(parser.parse_args().folder)), indent=2))

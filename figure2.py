@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Adapted from the study plotting script. Run via research.py figures."""
+"""Reproduce Figure 2. See README.md for usage."""
 
-import csv
+from validation import load_release
 import sys
 from collections import Counter
 from pathlib import Path
@@ -12,8 +12,10 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
 
 plt.switch_backend("Agg")
+if len(sys.argv) != 3:
+    raise SystemExit("Usage: python figure2.py DATA_DIR OUTPUT_DIR")
 out = Path(sys.argv[2])
-DATA = Path(sys.argv[1])
+out.mkdir(parents=True, exist_ok=True)
 TARGETS = ["multiple_direct_targets", "persons_in_setting_exposed", "single_target"]
 teal = "#036879"
 ochre = "#d4934e"
@@ -62,8 +64,7 @@ def grid(ax, d):
     ax.grid(axis=d, lw=0.45, color="#dce4e7")
 
 
-with DATA.open(encoding="utf-8-sig") as source:
-    rows = list(csv.DictReader(source))
+rows = load_release(Path(sys.argv[1]))
 off = [
     "endangering_public_security_by_dangerous_means",
     "arson",
@@ -80,10 +81,10 @@ matrix = [
     [sum(r["target_scope"] == t and o in tags(r, "offence") for r in rows) for o in off]
     for t in TARGETS
 ]
-assert len(rows) == len({r["case_id"] for r in rows}) == 93
+assert len(rows) == len({r["case_id"] for r in rows}) == 95
 years = range(2009, 2024)
 y = Counter(int(r["event_year"]) for r in rows)
-assert sum(y[k] for k in years) == 93
+assert sum(y[k] for k in years) == 95
 title(3, 10, "a", "Cases by year of occurrence")
 a = axes(31, 23, 404, 66)
 a.set(
