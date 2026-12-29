@@ -1,6 +1,6 @@
 # Extreme Violence Research
 
-Research code for *A dataset of individual acts of extreme violence in China based on criminal judgments*. Version 2.0.0 accompanies the 95-case, 24-field dataset. It runs offline with no Judge installation, API credentials or original judgments.
+Research code for *A dataset of individual acts of extreme violence in China based on criminal judgments*. Version 2.0.1 accompanies the 95-case, 24-field dataset. It runs offline with no Judge installation, API credentials or original judgments.
 
 ## Reproduce the tables of counts and Figures 2 and 3
 
@@ -43,11 +43,11 @@ stages = [
 assert eligible(stages)
 ```
 
-After selection, code the complete qualifying incident. Combine qualifying incidents by docket. For the earliest qualifying incident, `classify` takes a dictionary of five reviewed Boolean findings in the following priority order — `substance_influenced`, `mental_disorder`, `cumulative`, `acute`, `other`. If none applies, it returns `indeterminate`. Case type does not determine eligibility.
+After selection, code the complete qualifying incident. Combine qualifying incidents by docket. Count each person once across all qualifying incidents for casualties, excluding the perpetrator and unrelated incidents that do not qualify. A person selected because of a family connection can be a specific target without being a party to the original dispute. For the earliest qualifying incident, `classify` takes a dictionary of five reviewed Boolean findings in the following priority order — `substance_influenced`, `mental_disorder`, `cumulative`, `acute`, `other`. If none applies, it returns `indeterminate`. Case type does not determine eligibility.
 
 ## Scope and provenance
 
-The rules express the final study definitions applied to reviewed facts. The released CSV does not contain stage-level findings, excluded judgments or individual adjudication notes. The code cannot reconstruct those decisions or the sensitivity checks requiring internal records. The extraction prompt is documented in the dataset README. Model requests, private configuration, manual review and document management remain outside this package. [Judge installers](https://github.com/EMingZ/Judge-Release/releases) are distributed separately.
+The screening and classification functions take reviewed findings as inputs. The validation and plotting scripts use the case records and data dictionary. The dataset README describes the reconstructed extraction prompt. [Judge installers](https://github.com/EMingZ/Judge-Release/releases) are distributed separately.
 
 The plotting scripts are adapted from the scripts used for the manuscript. The tests check the decision logic and compare computed aggregates with the 95-case results. They do not estimate screening accuracy.
 

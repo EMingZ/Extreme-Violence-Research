@@ -94,3 +94,10 @@ class Release(unittest.TestCase):
             },
         )
         self.assertEqual(s["violence"], {"vehicle_related": 60, "physical_assault": 45, "fire": 21})
+
+    def test_zero_and_missing_casualties(self):
+        rows = load_release(Path(os.environ["EV_DATA"]))
+        for field, zeros, missing in (("fatalities", 5, 70), ("injuries", 4, 19)):
+            with self.subTest(field=field):
+                self.assertEqual(sum(r[field] == "0" for r in rows), zeros)
+                self.assertEqual(sum(r[field] == "" for r in rows), missing)
